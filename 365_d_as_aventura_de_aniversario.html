@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>365 días — Aventura de Nico y Juli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <style>
+    :root {
+      --cream: #fffaf2;
+      --paper: #fdf4e7;
+      --ink: #4a3525;
+      --ink-soft: #755843;
+      --peach: #f59e6c;
+      --peach-deep: #d97742;
+      --mint: #7ec8a7;
+      --mint-deep: #4e9d7b;
+      --sky: #8ecae6;
+      --rose: #f28482;
+      --lavender: #b8a1d9;
+      --gold: #f6bd60;
+      --wood: #8c583a;
+      --wood-dark: #5c3722;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141a33;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #phaser-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior */
+    #top-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      background: rgba(253, 244, 231, 0.95);
+      border: 2.5px solid #d7b899;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.18);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 700;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover { transform: translateY(-1px) scale(1.04); background: #fff; }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .album-btn {
+      background: linear-gradient(180deg, #fff6e5 0%, #fae3c2 100%);
+      border: 2.5px solid #d49b63;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.18);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease;
+    }
+    .album-btn:active { transform: scale(0.96); }
+
+    /* Controles táctiles móviles */
+    #touch-controls {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      z-index: 25;
+      display: none;
+      width: 142px;
+      height: 142px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .dpad-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: rgba(253, 244, 231, 0.85);
+      border: 2.5px solid rgba(180, 140, 102, 0.88);
+      box-shadow: 0 4px 10px rgba(74, 53, 37, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: none;
+    }
+    .dpad-btn.pressed {
+      background: #f6bd60;
+      transform: scale(0.93);
+    }
+    .dpad-up { top: 0; left: 47px; }
+    .dpad-down { bottom: 0; left: 47px; }
+    .dpad-left { top: 47px; left: 0; }
+    .dpad-right { top: 47px; right: 0; }
+
+    /* Globos de diálogo */
+    #dialogue-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(24, 19, 15, 0.28);
+      z-index: 40;
+    }
+
+    .dialogue-box {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, #fffdf9 0%, #fbf0df 100%);
+      border: 3px solid #d4a373;
+      border-radius: 26px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 36px rgba(45, 30, 18, 0.28);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .dialogue-avatar {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: 20px;
+      background: radial-gradient(circle at 30% 30%, #fff8eb, #f3dec2);
+      border: 2px solid #e0be96;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .dialogue-avatar img {
+      width: 90%;
+      height: 90%;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .dialogue-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dialogue-speaker {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--peach-deep);
+      margin-bottom: 4px;
+    }
+    .dialogue-speaker.juli { color: var(--mint-deep); }
+
+    .dialogue-text {
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+
+    .dialogue-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Botones */
+    .story-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 2.5px solid #c98650;
+      background: linear-gradient(180deg, #ffbe76 0%, #f0935b 100%);
+      color: #3f2412;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217, 119, 66, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .story-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .story-btn:active { transform: scale(0.96); }
+
+    .story-btn.secondary {
+      background: linear-gradient(180deg, #fffdf9 0%, #f2e4d0 100%);
+      border-color: #cbb094;
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(74, 53, 37, 0.14);
+    }
+
+    .story-btn.mint {
+      background: linear-gradient(180deg, #9ce0c1 0%, #6ec29d 100%);
+      border-color: #489372;
+      color: #1c3d2e;
+    }
+
+    /* Modales integrados */
+    .overlay-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(34, 26, 20, 0.44);
+      backdrop-filter: blur(3px);
+      z-index: 35;
+      overflow-y: auto;
+    }
+
+    .storybook-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffdf8 0%, #faeedc 100%);
+      border: 3.5px solid #d4a373;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 18px 44px rgba(34, 22, 12, 0.34);
+      position: relative;
+      animation: popIn 0.24s ease-out;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* Pantalla de inicio */
+    #intro-overlay {
+      background: transparent;
+      pointer-events: auto;
+      z-index: 30;
+      align-items: flex-start;
+      padding-top: 34px;
+    }
+
+    .title-banner {
+      text-align: center;
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(255, 250, 242, 0.92);
+      border: 3px solid #e2b887;
+      border-radius: 30px;
+      padding: 22px 24px;
+      box-shadow: 0 16px 40px rgba(15, 18, 38, 0.45);
+      backdrop-filter: blur(5px);
+    }
+
+    .game-logo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(38px, 7vw, 56px);
+      font-weight: 700;
+      color: #d97742;
+      text-shadow: 0 3px 0 #fae1c3;
+      margin: 0 0 14px 0;
+      letter-spacing: 1px;
+    }
+
+    .pichu-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 12px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      text-align: center;
+      text-transform: uppercase;
+      border-radius: 18px;
+      border: 3px solid #d4a373;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      margin: 12px auto;
+      display: block;
+    }
+    .pichu-input:focus { border-color: #f0935b; }
+
+    /* Opciones de preguntas */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      border: 2.5px solid #d8bc9e;
+      background: #fffcf7;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quiz-option:hover { background: #fff3e2; border-color: #e09f67; }
+    .quiz-option.wrong { background: #fde2e2; border-color: #e57373; animation: shake 0.3s; }
+    .quiz-option.correct { background: #dcfce7; border-color: #52b788; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Memotest Nivel 3 (Dorso liso y solo ilustración al frente) */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .memory-card {
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      border: 3px solid #cfa174;
+      background: linear-gradient(145deg, #f3b562 0%, #e88d67 100%);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .memory-card.flipped, .memory-card.matched {
+      background: #fffdf8;
+      border-color: #7ec8a7;
+    }
+    .memory-card.matched {
+      box-shadow: 0 0 0 3px rgba(126, 200, 167, 0.35);
+    }
+    .memory-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Ahorcado / Ordenar letras */
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .word-group {
+      display: flex;
+      gap: 6px;
+    }
+    .letter-slot {
+      width: 34px;
+      height: 42px;
+      border-bottom: 3.5px solid #8c583a;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 10px 10px 4px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .keyboard-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .key-btn {
+      width: 38px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid #cfa174;
+      background: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .key-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Sopa de letras Nivel 10 */
+    .wordsearch-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+      background: #d4a373;
+      padding: 4px;
+      border-radius: 14px;
+      touch-action: none;
+      width: 100%;
+      max-width: 410px;
+    }
+    .ws-cell {
+      aspect-ratio: 1 / 1;
+      background: #fffdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(12px, 3.2vw, 16px);
+      color: var(--ink);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .ws-cell.selecting { background: #fde68a; }
+    .ws-cell.found { background: #a7f3d0; color: #164e3b; }
+
+    .ws-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ws-word-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f3e4d0;
+      border: 2px solid #d4a373;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ws-word-tag.done {
+      text-decoration: line-through;
+      background: #b7e4c7;
+      border-color: #52b788;
+      opacity: 0.75;
+    }
+
+    /* Diferencias Nivel 7 */
+    .diff-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 660px) {
+      .diff-container { grid-template-columns: 1fr; }
+    }
+    .diff-canvas-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #cfa174;
+      cursor: pointer;
+    }
+    .diff-canvas-wrap canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Nivel 9 Rasca y Gana */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 250px;
+      margin: 10px auto;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(34, 65, 94, 0.28);
+      border: 3px solid #d4a373;
+      touch-action: none;
+    }
+    .scratch-under {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, #5cc8ff 0%, #3aa8e8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .scratch-under p {
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      line-height: 1.22;
+      color: #6b21a8;
+      margin: 0;
+    }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Rompecabezas Nivel 12 */
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 3;
+      margin: 0 auto;
+      background: #e6ccb2;
+      padding: 6px;
+      border-radius: 18px;
+      border: 3px solid #b08968;
+    }
+    .puzzle-tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      background-size: 400% 300%;
+      border: 2px solid rgba(255,255,255,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .puzzle-tile.selected {
+      transform: scale(0.94);
+      box-shadow: 0 0 0 3px #f0935b;
+    }
+
+    /* Nota azul Nivel 9 */
+    .blue-note {
+      background: linear-gradient(165deg, #5cc8ff 0%, #3aa8e8 100%);
+      border-radius: 12px 18px 14px 16px;
+      padding: 26px 24px;
+      max-width: 340px;
+      margin: 14px auto;
+      box-shadow: 0 12px 26px rgba(34, 65, 94, 0.28);
+      transform: rotate(-1.5deg);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+    .blue-note p {
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      line-height: 1.25;
+      color: #6b21a8;
+      margin: 0;
+      text-align: center;
+    }
+
+    /* Toast flotante */
+    #toast-banner {
+      position: absolute;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 251, 245, 0.96);
+      border: 2.5px solid #d4a373;
+      border-radius: 20px;
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(74, 53, 37, 0.22);
+      z-index: 45;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+      animation: popIn 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+<div id="game-wrapper">
+  <div id="phaser-container"></div>
+
+  <!-- Barra superior -->
+  <div id="top-hud">
+    <div class="hud-group">
+      <button class="album-btn" id="btn-album" title="Álbum de recuerdos">
+        📖 <span>Nuestros Recuerdos</span> <strong id="hud-progress">0/12</strong>
+      </button>
+    </div>
+    <div class="hud-group">
+      <button class="icon-btn" id="btn-help" title="Ayuda de controles">?</button>
+      <button class="icon-btn" id="btn-sound" title="Activar o silenciar efectos">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="Pausa">⏸</button>
+    </div>
+  </div>
+
+  <!-- Controles táctiles para celulares y tabletas -->
+  <div id="touch-controls">
+    <div class="dpad-grid">
+      <button class="dpad-btn dpad-up" data-dir="up">▲</button>
+      <button class="dpad-btn dpad-down" data-dir="down">▼</button>
+      <button class="dpad-btn dpad-left" data-dir="left">◀</button>
+      <button class="dpad-btn dpad-right" data-dir="right">▶</button>
+    </div>
+  </div>
+
+  <!-- Toast temporal -->
+  <div id="toast-banner"></div>
+
+  <!-- Pantalla inicial (solo título y botón COMENZAR AVENTURA sobre la escena nocturna) -->
+  <div id="intro-overlay" class="overlay-panel" style="display:flex;">
+    <div class="title-banner" id="welcome-card">
+      <h1 class="game-logo">365 DÍAS</h1>
+      <button class="story-btn" id="btn-start-adventure" style="font-size:18px; padding:13px 30px;">
+        COMENZAR AVENTURA
+      </button>
+    </div>
+  </div>
+
+  <!-- Capa de diálogos -->
+  <div id="dialogue-layer">
+    <div class="dialogue-box">
+      <div class="dialogue-avatar"><img id="dialogue-avatar-img" alt="Personaje" /></div>
+      <div class="dialogue-content">
+        <div class="dialogue-speaker" id="dialogue-speaker">Juli</div>
+        <p class="dialogue-text" id="dialogue-text"></p>
+        <div class="dialogue-actions">
+          <button class="story-btn" id="dialogue-next-btn">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal dinámico -->
+  <div id="modal-overlay" class="overlay-panel">
+    <div class="storybook-card" id="modal-card"></div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * RUTAS DE TUS IMÁGENES ORIGINALES (OPCIÓN 1: TODO EN LA MISMA CARPETA)
+ * Guardá index.html y todas las imágenes juntas en la misma carpeta.
+ * ============================================================================
+ */
+const ASSETS_CONFIG = {
+  nicoSpriteUrl: './nico.png',
+  juliSpriteUrl: './juli.png',
+  mapBackgrounds: {
+    cancha: './fondo_1.jpg',
+    parque: './fondo_2.jpg',
+    cuarto: './fondo_3.jpg',
+    playa:  './fondo_4.jpg'
+  },
+  memotestUrls: {
+    mate:    './mate.png',
+    churros: './churros.png',
+    manos:   './manos.png',
+    dialogo: './dialogo.png'
+  },
+  diffImages: {
+    sceneA: './habitacion_a.jpg',
+    sceneB: './habitacion_b.jpg'
+  },
+  puzzlePhotoUrl: './foto_pareja.jpg'
+};
+
+/**
+ * ============================================================================
+ * EFECTOS DE SONIDO BREVES (WEB AUDIO API — SIN MÚSICA DE FONDO)
+ * ============================================================================
+ */
+class SoundFX {
+  constructor() {
+    this.muted = false;
+    this.ctx = null;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    const btn = document.getElementById('btn-sound');
+    if (btn) btn.textContent = this.muted ? '🔇' : '🔊';
+    return this.muted;
+  }
+
+  playTone(freqs, durations, type = 'sine', gainVal = 0.12) {
+    if (this.muted) return;
+    try {
+      this.ensureContext();
+      if (!this.ctx) return;
+      let t = this.ctx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(gainVal, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + durations[i]);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + durations[i] + 0.02);
+        t += durations[i] * 0.85;
+      });
+    } catch (e) {}
+  }
+
+  playFind() { this.playTone([523.25, 659.25, 783.99], [0.1, 0.1, 0.18], 'triangle', 0.13); }
+  playSuccess() { this.playTone([587.33, 739.99, 880, 1174.66], [0.1, 0.1, 0.12, 0.25], 'sine', 0.14); }
+  playBadge() { this.playTone([440, 554.37, 659.25, 880], [0.11, 0.11, 0.13, 0.3], 'triangle', 0.14); }
+  playStation() { this.playTone([392, 523.25], [0.1, 0.16], 'sine', 0.11); }
+  playSoftClick() { this.playTone([480], [0.06], 'sine', 0.07); }
+}
+
+const sfx = new SoundFX();
+
+/**
+ * ============================================================================
+ * GENERADOR DE ILUSTRACIONES EN ACUARELA (RESPALDO INTEGRADO DE ALTA CALIDAD)
+ * ============================================================================
+ */
+function createArtAssets() {
+  // 1. Nico (Zorro acuarela fiel a la referencia)
+  const nicoCanvas = document.createElement('canvas');
+  nicoCanvas.width = 180;
+  nicoCanvas.height = 180;
+  const nctx = nicoCanvas.getContext('2d');
+
+  nctx.fillStyle = 'rgba(74, 53, 37, 0.15)';
+  nctx.beginPath();
+  nctx.ellipse(95, 164, 44, 10, 0, 0, Math.PI * 2);
+  nctx.fill();
+
+  nctx.save();
+  nctx.beginPath();
+  nctx.moveTo(64, 134);
+  nctx.bezierCurveTo(16, 138, 8, 82, 42, 68);
+  nctx.bezierCurveTo(64, 60, 82, 92, 74, 126);
+  nctx.closePath();
+  const tailGrad = nctx.createLinearGradient(15, 70, 75, 135);
+  tailGrad.addColorStop(0, '#fff3dc');
+  tailGrad.addColorStop(0.38, '#f58838');
+  tailGrad.addColorStop(1, '#d9621f');
+  nctx.fillStyle = tailGrad;
+  nctx.fill();
+  nctx.lineWidth = 2.5;
+  nctx.strokeStyle = '#6e3818';
+  nctx.stroke();
+  nctx.restore();
+
+  nctx.fillStyle = '#ee7b2f';
+  nctx.strokeStyle = '#6e3818';
+  nctx.lineWidth = 2.5;
+  nctx.beginPath();
+  nctx.ellipse(94, 126, 26, 30, -0.1, 0, Math.PI * 2);
+  nctx.fill();
+  nctx.stroke();
+
+  nctx.fillStyle = '#fff4df';
+  nctx.beginPath();
+  nctx.ellipse(108, 126, 13, 21, 0.12, 0, Math.PI * 2);
+  nctx.fill();
+
+  const drawFoxPaw = (x, y, w, h) => {
+    nctx.fillStyle = '#5c331c';
+    nctx.beginPath();
+    nctx.roundRect(x, y, w, h, 8);
+    nctx.fill();
+    nctx.stroke();
+  };
+  drawFoxPaw(70, 146, 22, 14);
+  drawFoxPaw(93, 132, 13, 30);
+  drawFoxPaw(108, 130, 13, 30);
+
+  const drawFoxEar = (x1, y1, x2, y2, x3, y3) => {
+    nctx.fillStyle = '#e87328';
+    nctx.beginPath();
+    nctx.moveTo(x1, y1);
+    nctx.quadraticCurveTo(x2, y2, x3, y3);
+    nctx.closePath();
+    nctx.fill();
+    nctx.stroke();
+
+    nctx.fillStyle = '#fae7c8';
+    nctx.beginPath();
+    nctx.moveTo(x1 + 4, y1 - 3);
+    nctx.quadraticCurveTo(x2, y2 + 12, x3 - 4, y3 - 2);
+    nctx.closePath();
+    nctx.fill();
+  };
+  drawFoxEar(64, 68, 56, 24, 88, 48);
+  drawFoxEar(104, 46, 126, 14, 134, 60);
+
+  const headGrad = nctx.createRadialGradient(100, 62, 10, 102, 72, 46);
+  headGrad.addColorStop(0, '#ff9848');
+  headGrad.addColorStop(1, '#e36c24');
+  nctx.fillStyle = headGrad;
+  nctx.beginPath();
+  nctx.ellipse(102, 72, 40, 34, -0.08, 0, Math.PI * 2);
+  nctx.fill();
+  nctx.stroke();
+
+  nctx.fillStyle = '#fff5e4';
+  nctx.beginPath();
+  nctx.moveTo(64, 78);
+  nctx.quadraticCurveTo(104, 66, 144, 74);
+  nctx.quadraticCurveTo(132, 104, 102, 104);
+  nctx.quadraticCurveTo(72, 102, 64, 78);
+  nctx.fill();
+
+  const drawFoxEye = (cx, cy, rx, ry) => {
+    nctx.fillStyle = '#1b3b48';
+    nctx.beginPath();
+    nctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    nctx.fill();
+    nctx.fillStyle = '#2d93ad';
+    nctx.beginPath();
+    nctx.ellipse(cx, cy + 1, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
+    nctx.fill();
+    nctx.fillStyle = '#0f222b';
+    nctx.beginPath();
+    nctx.ellipse(cx + 1, cy, rx * 0.48, ry * 0.52, 0, 0, Math.PI * 2);
+    nctx.fill();
+    nctx.fillStyle = '#ffffff';
+    nctx.beginPath();
+    nctx.arc(cx - 2.5, cy - 3, 2.6, 0, Math.PI * 2);
+    nctx.fill();
+  };
+  drawFoxEye(92, 74, 8, 9.5);
+  drawFoxEye(122, 69, 7.2, 8.8);
+
+  nctx.fillStyle = '#4e2a16';
+  nctx.beginPath();
+  nctx.ellipse(115, 82, 4, 2.8, 0, 0, Math.PI * 2);
+  nctx.fill();
+
+  nctx.fillStyle = '#d96b6b';
+  nctx.beginPath();
+  nctx.arc(113, 90, 5.5, 0, Math.PI);
+  nctx.fill();
+  nctx.stroke();
+
+  // 2. Juli (Tortuga acuarela fiel a la referencia)
+  const juliCanvas = document.createElement('canvas');
+  juliCanvas.width = 180;
+  juliCanvas.height = 180;
+  const jctx = juliCanvas.getContext('2d');
+
+  jctx.fillStyle = 'rgba(74, 53, 37, 0.15)';
+  jctx.beginPath();
+  jctx.ellipse(90, 162, 44, 10, 0, 0, Math.PI * 2);
+  jctx.fill();
+
+  const shellGrad = jctx.createLinearGradient(34, 68, 118, 148);
+  shellGrad.addColorStop(0, '#d87a38');
+  shellGrad.addColorStop(0.6, '#b55622');
+  shellGrad.addColorStop(1, '#8c3d15');
+  jctx.fillStyle = shellGrad;
+  jctx.strokeStyle = '#573318';
+  jctx.lineWidth = 2.6;
+  jctx.beginPath();
+  jctx.ellipse(76, 112, 42, 44, -0.25, 0, Math.PI * 2);
+  jctx.fill();
+  jctx.stroke();
+
+  jctx.strokeStyle = '#e7a167';
+  jctx.lineWidth = 2;
+  jctx.beginPath();
+  jctx.moveTo(46, 94); jctx.lineTo(74, 104);
+  jctx.moveTo(40, 118); jctx.lineTo(70, 122);
+  jctx.moveTo(74, 72); jctx.lineTo(72, 146);
+  jctx.stroke();
+
+  jctx.fillStyle = '#faecc8';
+  jctx.strokeStyle = '#52682d';
+  jctx.lineWidth = 2.4;
+  jctx.beginPath();
+  jctx.ellipse(104, 122, 24, 30, -0.1, 0, Math.PI * 2);
+  jctx.fill();
+  jctx.stroke();
+
+  jctx.strokeStyle = '#d4b475';
+  jctx.lineWidth = 1.8;
+  jctx.beginPath();
+  jctx.moveTo(86, 112); jctx.quadraticCurveTo(106, 116, 124, 110);
+  jctx.moveTo(85, 126); jctx.quadraticCurveTo(106, 130, 124, 124);
+  jctx.stroke();
+
+  const drawTurtleLimb = (x, y, rx, ry, rot) => {
+    jctx.fillStyle = '#b4d975';
+    jctx.strokeStyle = '#4c6327';
+    jctx.lineWidth = 2.4;
+    jctx.beginPath();
+    jctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    jctx.fill();
+    jctx.stroke();
+  };
+  drawTurtleLimb(72, 146, 14, 16, 0.1);
+  drawTurtleLimb(114, 145, 14, 16, -0.1);
+  drawTurtleLimb(68, 108, 12, 16, 0.45);
+  drawTurtleLimb(132, 104, 12, 15, -0.5);
+
+  const tHeadGrad = jctx.createRadialGradient(104, 52, 8, 106, 62, 42);
+  tHeadGrad.addColorStop(0, '#c8e88b');
+  tHeadGrad.addColorStop(1, '#9ec75b');
+  jctx.fillStyle = tHeadGrad;
+  jctx.strokeStyle = '#4c6327';
+  jctx.lineWidth = 2.5;
+  jctx.beginPath();
+  jctx.ellipse(106, 62, 36, 33, -0.05, 0, Math.PI * 2);
+  jctx.fill();
+  jctx.stroke();
+
+  jctx.fillStyle = 'rgba(116, 158, 56, 0.55)';
+  jctx.beginPath();
+  jctx.arc(84, 44, 5, 0, Math.PI * 2);
+  jctx.arc(95, 36, 3.5, 0, Math.PI * 2);
+  jctx.arc(78, 55, 3.2, 0, Math.PI * 2);
+  jctx.fill();
+
+  const drawTurtleEye = (cx, cy, rx, ry) => {
+    jctx.fillStyle = '#3b2010';
+    jctx.beginPath();
+    jctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    jctx.fill();
+    jctx.fillStyle = '#6e3e1e';
+    jctx.beginPath();
+    jctx.ellipse(cx, cy + 1.5, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+    jctx.fill();
+    jctx.fillStyle = '#ffffff';
+    jctx.beginPath();
+    jctx.arc(cx - 2.5, cy - 3.2, 2.8, 0, Math.PI * 2);
+    jctx.fill();
+  };
+  drawTurtleEye(98, 60, 8.5, 10.5);
+  drawTurtleEye(128, 55, 7.5, 9.5);
+
+  jctx.fillStyle = 'rgba(235, 173, 98, 0.45)';
+  jctx.beginPath();
+  jctx.ellipse(90, 74, 6, 3.5, 0, 0, Math.PI * 2);
+  jctx.fill();
+
+  jctx.fillStyle = '#e07a7a';
+  jctx.strokeStyle = '#573318';
+  jctx.lineWidth = 2;
+  jctx.beginPath();
+  jctx.arc(118, 74, 6.5, 0.1, Math.PI - 0.1);
+  jctx.fill();
+  jctx.stroke();
+
+  // 3. Ilustraciones individuales para el Memotest del Nivel 3 (sin texto encima)
+  const makeCardArt = (drawFn) => {
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = 160;
+    drawFn(c.getContext('2d'));
+    return c.toDataURL('image/png');
+  };
+
+  const mateFallback = makeCardArt((ctx) => {
+    ctx.strokeStyle = '#3b2414';
+    ctx.lineWidth = 4;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(88, 56); ctx.lineTo(116, 18); ctx.lineTo(124, 23); ctx.lineTo(96, 60);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#9c6644';
+    ctx.beginPath();
+    ctx.ellipse(80, 96, 42, 44, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(80, 56, 34, 11, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#74c69d';
+    ctx.beginPath();
+    ctx.ellipse(80, 56, 24, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const churrosFallback = makeCardArt((ctx) => {
+    ctx.strokeStyle = '#5c3317';
+    ctx.lineWidth = 3.5;
+    const drawChurro = (x, y, ang) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#f4a261';
+      ctx.beginPath();
+      ctx.roundRect(-45, -9, 90, 18, 8);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    };
+    drawChurro(72, 68, -0.2);
+    drawChurro(78, 86, -0.1);
+    drawChurro(88, 62, 0.9);
+
+    ctx.fillStyle = '#f8edeb';
+    ctx.beginPath();
+    ctx.arc(104, 112, 32, 0, Math.PI);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#4a2511';
+    ctx.beginPath();
+    ctx.ellipse(104, 112, 30, 9, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  });
+
+  const manosFallback = makeCardArt((ctx) => {
+    ctx.strokeStyle = '#4a3525';
+    ctx.lineWidth = 3.5;
+    ctx.fillStyle = '#d49a6a';
+    ctx.beginPath();
+    ctx.roundRect(22, 34, 68, 34, 16);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#f7d1ba';
+    ctx.beginPath();
+    ctx.roundRect(68, 52, 70, 34, 16);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(80, 95, 32, 26, 0.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath();
+    ctx.arc(104, 96, 8, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  });
+
+  const dialogoFallback = makeCardArt((ctx) => {
+    ctx.fillStyle = '#fae19d';
+    ctx.strokeStyle = '#2b2118';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(54, 72, 24, 0, Math.PI * 2);
+    ctx.arc(82, 58, 28, 0, Math.PI * 2);
+    ctx.arc(112, 72, 23, 0, Math.PI * 2);
+    ctx.arc(92, 90, 24, 0, Math.PI * 2);
+    ctx.arc(62, 88, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(44, 122, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(34, 138, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  // 4. Foto de pareja para el rompecabezas del Nivel 12
+  const coupleCanvas = document.createElement('canvas');
+  coupleCanvas.width = 480;
+  coupleCanvas.height = 360;
+  const cctx = coupleCanvas.getContext('2d');
+
+  const bgGrad = cctx.createLinearGradient(0, 0, 480, 360);
+  bgGrad.addColorStop(0, '#fff5eb');
+  bgGrad.addColorStop(1, '#fde2e4');
+  cctx.fillStyle = bgGrad;
+  cctx.fillRect(0, 0, 480, 360);
+
+  cctx.fillStyle = '#d62828';
+  for (let i = 0; i < 9; i++) {
+    const hx = 40 + i * 52;
+    const hy = 35 + (i % 2) * 28;
+    cctx.strokeStyle = 'rgba(180,40,40,0.3)';
+    cctx.beginPath(); cctx.moveTo(hx, 0); cctx.lineTo(hx, hy); cctx.stroke();
+    cctx.beginPath();
+    cctx.arc(hx - 6, hy, 7, 0, Math.PI * 2);
+    cctx.arc(hx + 6, hy, 7, 0, Math.PI * 2);
+    cctx.moveTo(hx - 13, hy + 2);
+    cctx.lineTo(hx, hy + 18);
+    cctx.lineTo(hx + 13, hy + 2);
+    cctx.fill();
+  }
+
+  cctx.fillStyle = '#ffffff';
+  cctx.beginPath(); cctx.ellipse(165, 340, 95, 85, 0, 0, Math.PI * 2); cctx.fill();
+  cctx.fillStyle = '#f8d7da';
+  cctx.beginPath(); cctx.ellipse(325, 340, 95, 85, 0, 0, Math.PI * 2); cctx.fill();
+
+  cctx.fillStyle = '#231f20';
+  cctx.beginPath();
+  cctx.ellipse(165, 195, 82, 115, -0.08, 0, Math.PI * 2);
+  cctx.fill();
+
+  cctx.fillStyle = '#f3c6a5';
+  cctx.beginPath();
+  cctx.ellipse(172, 182, 56, 70, -0.08, 0, Math.PI * 2);
+  cctx.fill();
+
+  cctx.strokeStyle = '#cbd5e1';
+  cctx.lineWidth = 2;
+  cctx.beginPath(); cctx.arc(165, 255, 32, 0.2, Math.PI - 0.2); cctx.stroke();
+  cctx.fillStyle = '#94a3b8';
+  cctx.beginPath(); cctx.ellipse(165, 288, 6, 8, 0, 0, Math.PI * 2); cctx.fill();
+
+  cctx.fillStyle = '#f5cbb0';
+  cctx.beginPath();
+  cctx.ellipse(315, 175, 58, 72, 0.06, 0, Math.PI * 2);
+  cctx.fill();
+
+  cctx.fillStyle = '#4a3222';
+  cctx.beginPath();
+  cctx.ellipse(315, 118, 64, 42, 0.05, 0, Math.PI * 2);
+  cctx.fill();
+
+  cctx.fillStyle = '#2b1d14';
+  cctx.beginPath();
+  cctx.ellipse(152, 168, 6, 4, 0, 0, Math.PI * 2);
+  cctx.ellipse(192, 164, 6, 4, 0, 0, Math.PI * 2);
+  cctx.ellipse(294, 162, 6, 4, 0, 0, Math.PI * 2);
+  cctx.ellipse(338, 162, 6, 4, 0, 0, Math.PI * 2);
+  cctx.fill();
+
+  cctx.strokeStyle = '#b5445a';
+  cctx.lineWidth = 3.5;
+  cctx.beginPath(); cctx.arc(176, 198, 20, 0.15, Math.PI - 0.15); cctx.stroke();
+
+  cctx.fillStyle = '#ffffff';
+  cctx.strokeStyle = '#8c4a3c';
+  cctx.lineWidth = 2.5;
+  cctx.beginPath(); cctx.arc(316, 196, 22, 0.05, Math.PI - 0.05); cctx.fill(); cctx.stroke();
+
+  cctx.fillStyle = '#f28482';
+  cctx.font = 'bold 28px Fredoka, sans-serif';
+  cctx.textAlign = 'center';
+  cctx.fillText('365 DÍAS ♥', 240, 336);
+
+  return {
+    nicoFallback: nicoCanvas.toDataURL('image/png'),
+    juliFallback: juliCanvas.toDataURL('image/png'),
+    nicoDataUrl: ASSETS_CONFIG.nicoSpriteUrl,
+    juliDataUrl: ASSETS_CONFIG.juliSpriteUrl,
+    memotest: {
+      mate: ASSETS_CONFIG.memotestUrls.mate,
+      churros: ASSETS_CONFIG.memotestUrls.churros,
+      manos: ASSETS_CONFIG.memotestUrls.manos,
+      dialogo: ASSETS_CONFIG.memotestUrls.dialogo
+    },
+    memotestFallback: {
+      mate: mateFallback,
+      churros: churrosFallback,
+      manos: manosFallback,
+      dialogo: dialogoFallback
+    },
+    puzzleFallback: coupleCanvas.toDataURL('image/png'),
+    puzzleDataUrl: ASSETS_CONFIG.puzzlePhotoUrl
+  };
+}
+
+const ART = createArtAssets();
+
+// Verifica si existen los archivos locales en la carpeta (en entornos http/https como GitHub Pages)
+function resolveRealAssets() {
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const probe = (url, fallback, applyFn) => {
+    if (!url || !isHttp) { applyFn(fallback); return; }
+    try {
+      const img = new Image();
+      img.onload = () => applyFn(url);
+      img.onerror = () => applyFn(fallback);
+      img.src = url;
+    } catch (e) {
+      applyFn(fallback);
+    }
+  };
+  probe(ASSETS_CONFIG.nicoSpriteUrl, ART.nicoFallback, (u) => { ART.nicoDataUrl = u; });
+  probe(ASSETS_CONFIG.juliSpriteUrl, ART.juliFallback, (u) => { ART.juliDataUrl = u; });
+  probe(ASSETS_CONFIG.puzzlePhotoUrl, ART.puzzleFallback, (u) => { ART.puzzleDataUrl = u; });
+  ['mate', 'churros', 'manos', 'dialogo'].forEach((k) => {
+    probe(ASSETS_CONFIG.memotestUrls[k], ART.memotestFallback[k], (u) => { ART.memotest[k] = u; });
+  });
+}
+resolveRealAssets();
+
+/**
+ * ============================================================================
+ * ESTADO DE SESIÓN (REINICIO COMPLETO EN CADA APERTURA / RECARGA)
+ * ============================================================================
+ */
+const GAME_STATE = {
+  started: false,
+  unlockedLevel: 1,
+  completedLevels: new Set(),
+  currentLevel: null,
+  playerX: 250,
+  playerY: 435,
+  inModal: false,
+  inDialogue: false
+};
+
+const LEVEL_META = [
+  { id: 1,  title: '1. El Partido',          x: 340,  y: 410 },
+  { id: 2,  title: '2. Una Cena Inesperada', x: 760,  y: 430 },
+  { id: 3,  title: '3. Mate y Churros',      x: 1180, y: 405 },
+  { id: 4,  title: '4. Pregunta Especial',   x: 1600, y: 435 },
+  { id: 5,  title: '5. Caminos Separados',   x: 2020, y: 405 },
+  { id: 6,  title: '6. Qué Casualidad',      x: 2440, y: 430 },
+  { id: 7,  title: '7. Una Noche de Series', x: 2860, y: 410 },
+  { id: 8,  title: '8. Esas Dos Palabras',   x: 3280, y: 435 },
+  { id: 9,  title: '9. Un Pequeño Tesoro',   x: 3700, y: 405 },
+  { id: 10, title: '10. Nuestro Mundo',      x: 4120, y: 430 },
+  { id: 11, title: '11. El Último Desafío',  x: 4540, y: 410 },
+  { id: 12, title: '12. 365 Días',           x: 4980, y: 425 }
+];
+
+function updateHudProgress() {
+  document.getElementById('hud-progress').textContent = `${GAME_STATE.completedLevels.size}/12`;
+}
+
+function showToast(text, duration = 3400) {
+  const toast = document.getElementById('toast-banner');
+  toast.textContent = text;
+  toast.style.display = 'block';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.style.display = 'none';
+  }, duration);
+}
+
+/**
+ * ============================================================================
+ * SISTEMA DE DIÁLOGOS EN GLOBOS DE CUENTO
+ * ============================================================================
+ */
+function playDialogueSequence(lines, onComplete) {
+  if (!lines || lines.length === 0) {
+    if (onComplete) onComplete();
+    return;
+  }
+  GAME_STATE.inDialogue = true;
+  const layer = document.getElementById('dialogue-layer');
+  const speakerEl = document.getElementById('dialogue-speaker');
+  const textEl = document.getElementById('dialogue-text');
+  const avatarEl = document.getElementById('dialogue-avatar-img');
+  const nextBtn = document.getElementById('dialogue-next-btn');
+
+  let idx = 0;
+  layer.style.display = 'flex';
+
+  const renderLine = () => {
+    const item = lines[idx];
+    const isJuli = item.who === 'Juli';
+    speakerEl.textContent = item.who;
+    speakerEl.className = 'dialogue-speaker' + (isJuli ? ' juli' : '');
+    avatarEl.src = isJuli ? ART.juliDataUrl : ART.nicoDataUrl;
+    avatarEl.onerror = () => { avatarEl.src = isJuli ? ART.juliFallback : ART.nicoFallback; };
+    avatarEl.style.transform = isJuli ? 'scaleX(-1)' : 'scaleX(1)';
+    textEl.textContent = item.text;
+    nextBtn.textContent = idx === lines.length - 1 ? 'Continuar' : 'Siguiente';
+  };
+
+  renderLine();
+
+  nextBtn.onclick = () => {
+    sfx.playSoftClick();
+    idx++;
+    if (idx < lines.length) {
+      renderLine();
+    } else {
+      layer.style.display = 'none';
+      GAME_STATE.inDialogue = false;
+      if (onComplete) onComplete();
+    }
+  };
+}
+
+/**
+ * ============================================================================
+ * ESCENA PRINCIPAL DE PHASER: MUNDO CONTINUO ILUSTRADO EN ACUARELA
+ * ============================================================================
+ */
+class WorldScene extends Phaser.Scene {
+  constructor() {
+    super('WorldScene');
+    this.WORLD_WIDTH = 5320;
+    this.WORLD_HEIGHT = 720;
+    this.touchDir = { up: false, down: false, left: false, right: false };
+    this.signSprites = [];
+  }
+
+  preload() {
+    this.load.image('nico_fb', ART.nicoFallback);
+    this.load.image('juli_fb', ART.juliFallback);
+
+    const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    if (isHttp) {
+      this.load.image('nico', ASSETS_CONFIG.nicoSpriteUrl);
+      this.load.image('juli', ASSETS_CONFIG.juliSpriteUrl);
+      this.load.image('bg_cancha', ASSETS_CONFIG.mapBackgrounds.cancha);
+      this.load.image('bg_parque', ASSETS_CONFIG.mapBackgrounds.parque);
+      this.load.image('bg_cuarto', ASSETS_CONFIG.mapBackgrounds.cuarto);
+      this.load.image('bg_playa',  ASSETS_CONFIG.mapBackgrounds.playa);
+    }
+  }
+
+  create() {
+    this.physics.world.setBounds(0, 0, this.WORLD_WIDTH, this.WORLD_HEIGHT);
+    this.cameras.main.setBounds(0, 0, this.WORLD_WIDTH, this.WORLD_HEIGHT);
+
+    // Fondo base ilustrado continuo + tus 4 fondos reales si están en la carpeta
+    const bgGfx = this.add.graphics().setDepth(0);
+    const skyColors = [
+      { x: 0,    w: 1100, c1: 0x162242, c2: 0x264653 }, // Cancha nocturna
+      { x: 1100, w: 1300, c1: 0x8ecae6, c2: 0xb7e4c7 }, // Parque y estanque
+      { x: 2400, w: 1500, c1: 0xf4a261, c2: 0xfde4cf }, // Ciudad cálida / interiores
+      { x: 3900, w: 1420, c1: 0xf28482, c2: 0xf6bd60 }  // Costa y playa al atardecer
+    ];
+    skyColors.forEach((seg) => {
+      bgGfx.fillGradientStyle(seg.c1, seg.c1, seg.c2, seg.c2, 1);
+      bgGfx.fillRect(seg.x, 0, seg.w, this.WORLD_HEIGHT);
+    });
+
+    const bgPlacements = [
+      { key: 'bg_cancha', x: 550,  w: 1100 },
+      { key: 'bg_parque', x: 1750, w: 1300 },
+      { key: 'bg_cuarto', x: 3150, w: 1500 },
+      { key: 'bg_playa',  x: 4610, w: 1420 }
+    ];
+    bgPlacements.forEach((b) => {
+      if (this.textures.exists(b.key)) {
+        const tex = this.textures.get(b.key).getSourceImage();
+        if (tex && tex.width > 10) {
+          this.add.image(b.x, this.WORLD_HEIGHT / 2, b.key)
+            .setDisplaySize(b.w, this.WORLD_HEIGHT)
+            .setAlpha(0.88)
+            .setDepth(1);
+        }
+      }
+    });
+
+    // Suelo y sendero natural continuo
+    bgGfx.fillStyle(0x74c69d, 0.92);
+    bgGfx.fillRect(0, 445, 4350, 275);
+    bgGfx.fillStyle(0xf5deb3, 0.96);
+    bgGfx.fillRect(4350, 445, 970, 275);
+    bgGfx.fillStyle(0x4ea8de, 0.85);
+    bgGfx.fillRect(4880, 495, 440, 225);
+
+    const pathGfx = this.add.graphics().setDepth(3);
+    pathGfx.fillStyle(0xf3dfc1, 0.95);
+    pathGfx.lineStyle(4, 0xd4a373, 0.9);
+    pathGfx.fillRoundedRect(120, 395, 4980, 74, 32);
+    pathGfx.strokeRoundedRect(120, 395, 4980, 74, 32);
+
+    this.createStations();
+
+    const nicoKey = (this.textures.exists('nico') && this.textures.get('nico').getSourceImage().width > 10) ? 'nico' : 'nico_fb';
+    const juliKey = (this.textures.exists('juli') && this.textures.get('juli').getSourceImage().width > 10) ? 'juli' : 'juli_fb';
+
+    this.juliCompanion = this.add.image(LEVEL_META[0].x + 58, LEVEL_META[0].y - 12, juliKey)
+      .setDisplaySize(86, 86)
+      .setDepth(14);
+
+    this.nico = this.physics.add.sprite(GAME_STATE.playerX, GAME_STATE.playerY, nicoKey)
+      .setDisplaySize(90, 90)
+      .setDepth(15);
+    this.nico.body.setCollideWorldBounds(true);
+    this.nico.body.setSize(50, 36);
+    this.nico.body.setOffset(20, 46);
+
+    this.physics.world.setBounds(140, 360, this.WORLD_WIDTH - 260, 145);
+    this.cameras.main.startFollow(this.nico, true, 0.09, 0.09);
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.wasd = this.input.keyboard.addKeys({
+      up: Phaser.Input.Keyboard.KeyCodes.W,
+      down: Phaser.Input.Keyboard.KeyCodes.S,
+      left: Phaser.Input.Keyboard.KeyCodes.A,
+      right: Phaser.Input.Keyboard.KeyCodes.D
+    });
+
+    this.setupTouchControls();
+    this.refreshStationSigns();
+  }
+
+  createStations() {
+    this.signSprites = [];
+    LEVEL_META.forEach((st) => {
+      const container = this.add.container(st.x, st.y - 68).setDepth(12);
+
+      const wood = this.add.graphics();
+      wood.fillStyle(0x5c3722, 1);
+      wood.fillRoundedRect(-6, 18, 12, 52, 4);
+      wood.fillStyle(0x9c6644, 1);
+      wood.lineStyle(3, 0x5c3722, 1);
+      wood.fillRoundedRect(-30, -24, 60, 46, 12);
+      wood.strokeRoundedRect(-30, -24, 60, 46, 12);
+
+      const numText = this.add.text(0, -2, String(st.id), {
+        fontFamily: 'Fredoka, sans-serif',
+        fontSize: '24px',
+        fontWeight: '700',
+        color: '#fffaf2'
+      }).setOrigin(0.5);
+
+      const statusBadge = this.add.text(22, -20, '🔒', {
+        fontSize: '15px'
+      }).setOrigin(0.5);
+
+      const hitZone = this.add.zone(0, 0, 80, 90).setInteractive({ useHandCursor: true });
+      hitZone.on('pointerdown', () => {
+        if (GAME_STATE.inModal || GAME_STATE.inDialogue || !GAME_STATE.started) return;
+        this.tryEnterStation(st.id);
+      });
+
+      container.add([wood, numText, statusBadge, hitZone]);
+      this.signSprites.push({ id: st.id, container, statusBadge, x: st.x, y: st.y });
+    });
+  }
+
+  refreshStationSigns() {
+    this.signSprites.forEach((s) => {
+      const isUnlocked = s.id <= GAME_STATE.unlockedLevel;
+      const isDone = GAME_STATE.completedLevels.has(s.id);
+      s.statusBadge.setText(isDone ? '🧩' : (isUnlocked ? '✨' : '🔒'));
+      s.container.setAlpha(isUnlocked ? 1 : 0.68);
+    });
+
+    const targetMeta = LEVEL_META[Math.min(GAME_STATE.unlockedLevel - 1, 11)];
+    if (this.juliCompanion && targetMeta) {
+      this.juliCompanion.setPosition(targetMeta.x + 58, targetMeta.y - 12);
+    }
+  }
+
+  tryEnterStation(levelId) {
+    if (levelId > GAME_STATE.unlockedLevel) {
+      sfx.playSoftClick();
+      return;
+    }
+    sfx.playStation();
+    GAME_STATE.playerX = LEVEL_META[levelId - 1].x;
+    GAME_STATE.playerY = LEVEL_META[levelId - 1].y + 18;
+    this.nico.setPosition(GAME_STATE.playerX, GAME_STATE.playerY);
+    openLevel(levelId);
+  }
+
+  setupTouchControls() {
+    const buttons = document.querySelectorAll('.dpad-btn');
+    buttons.forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const start = (e) => {
+        e.preventDefault();
+        this.touchDir[dir] = true;
+        btn.classList.add('pressed');
+      };
+      const end = (e) => {
+        e.preventDefault();
+        this.touchDir[dir] = false;
+        btn.classList.remove('pressed');
+      };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('touchcancel', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    });
+  }
+
+  update() {
+    if (!this.nico || !this.nico.body) return;
+
+    if (!GAME_STATE.started || GAME_STATE.inModal || GAME_STATE.inDialogue) {
+      this.nico.body.setVelocity(0, 0);
+      return;
+    }
+
+    const speed = 250;
+    let vx = 0;
+    let vy = 0;
+
+    if (this.cursors.left.isDown || this.wasd.left.isDown || this.touchDir.left) vx = -speed;
+    else if (this.cursors.right.isDown || this.wasd.right.isDown || this.touchDir.right) vx = speed;
+
+    if (this.cursors.up.isDown || this.wasd.up.isDown || this.touchDir.up) vy = -speed * 0.78;
+    else if (this.cursors.down.isDown || this.wasd.down.isDown || this.touchDir.down) vy = speed * 0.78;
+
+    this.nico.body.setVelocity(vx, vy);
+
+    if (vx < 0) this.nico.setFlipX(true);
+    else if (vx > 0) this.nico.setFlipX(false);
+
+    if (this.juliCompanion) {
+      this.juliCompanion.setFlipX(this.nico.x < this.juliCompanion.x);
+    }
+
+    GAME_STATE.playerX = this.nico.x;
+    GAME_STATE.playerY = this.nico.y;
+  }
+}
+
+let phaserGame = null;
+function initPhaser() {
+  phaserGame = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'phaser-container',
+    width: window.innerWidth,
+    height: window.innerHeight,
+    physics: {
+      default: 'arcade',
+      arcade: { debug: false }
+    },
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+    scene: [WorldScene]
+  });
+}
+
+/**
+ * ============================================================================
+ * PORTADA E INTRODUCCIÓN DIRECTA
+ * ============================================================================
+ */
+document.getElementById('btn-start-adventure').addEventListener('click', () => {
+  sfx.playSoftClick();
+  document.getElementById('intro-overlay').style.display = 'none';
+
+  playDialogueSequence([
+    {
+      who: 'Juli',
+      text: 'Hace 365 días comenzó una aventura inesperada... Una aventura que tendría encuentros, desencuentros y mucho amor.'
+    },
+    {
+      who: 'Juli',
+      text: 'Hoy hay una misión especial esperándote, Nico. ¿Estás preparado?'
+    }
+  ], () => {
+    GAME_STATE.started = true;
+    document.getElementById('top-hud').style.display = 'flex';
+    document.getElementById('touch-controls').style.display = 'block';
+  });
+});
+
+/**
+ * ============================================================================
+ * ÁLBUM «NUESTROS RECUERDOS»
+ * ============================================================================
+ */
+function openModal(htmlContent) {
+  GAME_STATE.inModal = true;
+  const overlay = document.getElementById('modal-overlay');
+  const card = document.getElementById('modal-card');
+  card.innerHTML = htmlContent;
+  overlay.style.display = 'flex';
+}
+
+function closeModal() {
+  GAME_STATE.inModal = false;
+  GAME_STATE.currentLevel = null;
+  document.getElementById('modal-overlay').style.display = 'none';
+  document.getElementById('modal-card').innerHTML = '';
+}
+
+document.getElementById('btn-album').addEventListener('click', () => {
+  if (!GAME_STATE.started) return;
+  sfx.playSoftClick();
+  const isAllDone = GAME_STATE.completedLevels.size === 12;
+
+  let puzzlePreviewHtml = '';
+  if (isAllDone) {
+    puzzlePreviewHtml = `
+      <div style="text-align:center; margin:14px 0;">
+        <img src="${ART.puzzleDataUrl}" alt="Foto de la pareja" style="width:260px; border-radius:18px; border:3px solid #d4a373; box-shadow:0 6px 16px rgba(0,0,0,0.18);" />
+      </div>`;
+  } else {
+    let tiles = '';
+    for (let i = 1; i <= 12; i++) {
+      const unlockedPiece = GAME_STATE.completedLevels.has(i);
+      tiles += `<div style="aspect-ratio:4/3; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; background:${unlockedPiece ? '#b7e4c7' : '#e6ccb2'}; color:#4a3525; border:2.5px solid #cfa174;">
+        ${unlockedPiece ? '🧩 #' + i : '🔒'}
+      </div>`;
+    }
+    puzzlePreviewHtml = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:380px; margin:16px auto;">${tiles}</div>`;
+  }
+
+  openModal(`
+    <div class="card-header">
+      <h2 class="card-title">📖 NUESTROS RECUERDOS</h2>
+      <button class="story-btn secondary" onclick="closeModal()">Cerrar</button>
+    </div>
+    <p style="text-align:center; font-weight:700; color:#5e4432; margin:0 0 8px;">
+      «Cada pieza guarda un pedacito de nuestra historia. ¿Podrás reunirlas todas?»
+    </p>
+    ${puzzlePreviewHtml}
+  `);
+});
+
+document.getElementById('btn-help').addEventListener('click', () => {
+  if (!GAME_STATE.started) return;
+  sfx.playSoftClick();
+  openModal(`
+    <div class="card-header">
+      <h2 class="card-title">🌿 Controles y cómo jugar</h2>
+      <button class="story-btn secondary" onclick="closeModal()">Entendido</button>
+    </div>
+    <div style="font-size:15px; line-height:1.55; color:#4a3525; font-weight:600;">
+      <p>• <strong>Para caminar por el mundo:</strong> usá las flechas del teclado, las teclas <strong>WASD</strong> o los botones direccionales en pantalla.</p>
+      <p>• <strong>Para entrar a un recuerdo:</strong> tocá o hacé clic directamente sobre el número de cualquier cartel de madera desbloqueado.</p>
+      <p>• <strong>En actividades y desafíos:</strong> tocá las opciones, sectores, tarjetas o letras con el dedo o el mouse. No hay límite de intentos.</p>
+    </div>
+  `);
+});
+
+document.getElementById('btn-pause').addEventListener('click', () => {
+  if (!GAME_STATE.started) return;
+  sfx.playSoftClick();
+  const curLvl = GAME_STATE.currentLevel;
+  openModal(`
+    <div class="card-header">
+      <h2 class="card-title">⏸ Pausa</h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; max-width:300px; margin:10px auto;">
+      <button class="story-btn mint" onclick="closeModal()">Continuar</button>
+      ${curLvl ? `<button class="story-btn" onclick="openLevel(${curLvl})">Reiniciar nivel</button>` : ''}
+      <button class="story-btn secondary" onclick="closeModal()">Volver al mapa</button>
+      <button class="story-btn secondary" onclick="sfx.toggleMute(); this.textContent = sfx.muted ? '🔇 Activar sonidos' : '🔊 Desactivar sonidos';">
+        ${sfx.muted ? '🔇 Activar sonidos' : '🔊 Desactivar sonidos'}
+      </button>
+    </div>
+  `);
+});
+
+/**
+ * ============================================================================
+ * FINALIZACIÓN DE CADA NIVEL
+ * ============================================================================
+ */
+function completeLevel(levelId) {
+  GAME_STATE.completedLevels.add(levelId);
+
+  if (levelId < 12 && GAME_STATE.unlockedLevel <= levelId) {
+    GAME_STATE.unlockedLevel = levelId + 1;
+  }
+  updateHudProgress();
+
+  const scene = phaserGame.scene.getScene('WorldScene');
+
+  if (levelId < 12) {
+    const nextMeta = LEVEL_META[levelId];
+    GAME_STATE.playerX = nextMeta.x - 95;
+    GAME_STATE.playerY = nextMeta.y + 18;
+    if (scene && scene.nico) {
+      scene.nico.setPosition(GAME_STATE.playerX, GAME_STATE.playerY);
+      scene.refreshStationSigns();
+    }
+  } else if (scene) {
+    scene.refreshStationSigns();
+  }
+
+  sfx.playBadge();
+  openModal(`
+    <div style="text-align:center; padding:14px 6px;">
+      <div style="font-size:52px; margin-bottom:6px;">🧩</div>
+      <h2 class="card-title" style="margin-bottom:6px;">¡Pieza #${levelId} obtenida!</h2>
+      <p style="font-weight:700; color:#5e4432; margin:0 0 12px;">
+        Sumaste una nueva pieza del rompecabezas a <strong>Nuestros Recuerdos</strong>.
+      </p>
+    </div>
+  `);
+
+  setTimeout(() => {
+    closeModal();
+  }, 1900);
+}
+
+/**
+ * ============================================================================
+ * LOS DOCE NIVELES DE «365 DÍAS»
+ * ============================================================================
+ */
+function openLevel(levelId) {
+  GAME_STATE.currentLevel = levelId;
+  switch (levelId) {
+    case 1:  startLevel1(); break;
+    case 2:  startLevel2(); break;
+    case 3:  startLevel3(); break;
+    case 4:  startLevel4(); break;
+    case 5:  startLevel5(); break;
+    case 6:  startLevel6(); break;
+    case 7:  startLevel7(); break;
+    case 8:  startLevel8(); break;
+    case 9:  startLevel9(); break;
+    case 10: startLevel10(); break;
+    case 11: startLevel11(); break;
+    case 12: startLevel12(); break;
+  }
+}
+
+/* ---------------- NIVEL 1 — EL PARTIDO (Comprobación PICHU en la cancha) ---------------- */
+function startLevel1() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¡Hola, Nico! ¿Te acordás dónde empezó todo? Esa noche tenías partido en la cancha…' },
+    { who: 'Juli', text: '¡Alto ahí! Antes de avanzar, necesito comprobar algo... ¿Cómo te dice Juli a veces?' }
+  ], () => {
+    openModal(`
+      <div class="card-header">
+        <h2 class="card-title">1. El Partido</h2>
+        <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+      </div>
+      <div style="background:linear-gradient(180deg, #1b2845 0%, #264653 100%); border-radius:20px; padding:22px 16px; text-align:center; color:#fffaf2; border:3px solid #2a9d8f;">
+        <div style="font-size:34px; margin-bottom:6px;">⚽🌙</div>
+        <p style="font-weight:700; font-size:17px; margin:0 0 10px;">¿Cómo te dice Juli a veces?</p>
+        <input type="text" id="lvl1-pichu-input" class="pichu-input" placeholder="Escribí acá..." autocomplete="off" />
+        <p id="lvl1-pichu-feedback" style="color:#ffd166; font-weight:700; min-height:22px; margin:6px 0 10px;"></p>
+        <button class="story-btn mint" id="lvl1-pichu-btn">Comprobar</button>
+      </div>
+    `);
+
+    const inputEl = document.getElementById('lvl1-pichu-input');
+    const feedbackEl = document.getElementById('lvl1-pichu-feedback');
+    const check = () => {
+      const val = (inputEl.value || '').trim().toUpperCase();
+      if (val === 'PICHU') {
+        sfx.playSuccess();
+        closeModal();
+        playDialogueSequence([
+          { who: 'Juli', text: '¡Ese sos vos! Sabía que eras el indicado. ¡Vamos a seguir!' }
+        ], () => completeLevel(1));
+      } else {
+        sfx.playSoftClick();
+        feedbackEl.textContent = 'Mmm… pensalo bien e intentá de nuevo.';
+        inputEl.focus();
+      }
+    };
+    document.getElementById('lvl1-pichu-btn').onclick = check;
+    inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+    setTimeout(() => inputEl.focus(), 100);
+  });
+}
+
+/* ---------------- NIVEL 2 — UNA CENA INESPERADA ---------------- */
+function startLevel2() {
+  playDialogueSequence([
+    { who: 'Juli', text: 'Después del partido fuimos a comer pizza a Sunderland…' }
+  ], () => {
+    const questions = [
+      {
+        q: '¿Por qué Nico cambió de asiento?',
+        options: [
+          { key: 'A', text: 'A. Quería ver mejor el partido.' },
+          { key: 'B', text: 'B. Quería ver mejor una pelea.' },
+          { key: 'C', text: 'C. No había otro asiento.' }
+        ],
+        correct: 'B'
+      },
+      {
+        q: '¿En qué fecha se conocieron?',
+        options: [
+          { key: 'A', text: 'A. 27 de noviembre de 2024.' },
+          { key: 'B', text: 'B. 20 de diciembre de 2024.' },
+          { key: 'C', text: 'C. 15 de noviembre de 2024.' }
+        ],
+        correct: 'C'
+      }
+    ];
+
+    let qIdx = 0;
+
+    const renderQuestion = () => {
+      const item = questions[qIdx];
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">2. Una Cena Inesperada</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="background:#fff6eb; border:2.5px solid #d4a373; border-radius:20px; padding:18px;">
+          <h3 style="margin:0 0 14px; font-family:'Fredoka',sans-serif; font-size:19px;">${item.q}</h3>
+          <div id="quiz-options-wrap">
+            ${item.options.map((o) => `<button class="quiz-option" data-key="${o.key}">${o.text}</button>`).join('')}
+          </div>
+          <p id="quiz-feedback" style="margin:8px 0 0; font-weight:700; color:#b91c1c; min-height:22px;"></p>
+        </div>
+      `);
+
+      document.querySelectorAll('.quiz-option').forEach((btn) => {
+        btn.onclick = () => {
+          if (btn.dataset.key === item.correct) {
+            btn.classList.add('correct');
+            sfx.playSuccess();
+            setTimeout(() => {
+              qIdx++;
+              if (qIdx < questions.length) renderQuestion();
+              else completeLevel(2);
+            }, 600);
+          } else {
+            btn.classList.add('wrong');
+            sfx.playSoftClick();
+            document.getElementById('quiz-feedback').textContent = 'Probá otra opción.';
+            setTimeout(() => btn.classList.remove('wrong'), 350);
+          }
+        };
+      });
+    };
+
+    renderQuestion();
+  });
+}
+
+/* ---------------- NIVEL 3 — MATE Y CHURROS ---------------- */
+function startLevel3() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¡Vamos a jugar! Encontrá las cuatro parejas de cartas iguales. Tocá dos cartas para descubrir qué esconden.' }
+  ], () => {
+    const basePairs = [
+      { id: 'mate',    img: ART.memotest.mate,    fb: ART.memotestFallback.mate },
+      { id: 'churros', img: ART.memotest.churros, fb: ART.memotestFallback.churros },
+      { id: 'manos',   img: ART.memotest.manos,   fb: ART.memotestFallback.manos },
+      { id: 'dialogo', img: ART.memotest.dialogo, fb: ART.memotestFallback.dialogo }
+    ];
+
+    const deck = [...basePairs, ...basePairs]
+      .map((card, i) => ({ ...card, uid: i, flipped: false, matched: false }))
+      .sort(() => Math.random() - 0.5);
+
+    let flippedCards = [];
+    let lockBoard = false;
+
+    const renderBoard = () => {
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">3. Mate y Churros</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div class="memory-grid">
+          ${deck.map((c, idx) => `
+            <button class="memory-card ${c.flipped ? 'flipped' : ''} ${c.matched ? 'matched' : ''}" data-idx="${idx}">
+              ${(c.flipped || c.matched)
+                ? `<img src="${c.img}" onerror="this.src='${c.fb}'" alt="" />`
+                : ''}
+            </button>
+          `).join('')}
+        </div>
+      `);
+
+      document.querySelectorAll('.memory-card').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          const card = deck[idx];
+          if (lockBoard || card.flipped || card.matched) return;
+
+          sfx.playSoftClick();
+          card.flipped = true;
+          flippedCards.push(card);
+          renderBoard();
+
+          if (flippedCards.length === 2) {
+            lockBoard = true;
+            const [a, b] = flippedCards;
+            if (a.id === b.id) {
+              a.matched = true;
+              b.matched = true;
+              flippedCards = [];
+              lockBoard = false;
+              sfx.playFind();
+              renderBoard();
+
+              if (a.id === 'churros') {
+                showToast('La primera vez que compartimos churros, todavía no sabíamos cuántos momentos lindos nos esperaban.', 4200);
+              }
+
+              if (deck.every((x) => x.matched)) {
+                setTimeout(() => {
+                  sfx.playSuccess();
+                  playDialogueSequence([
+                    { who: 'Juli', text: '¡Muy bien! ¡Encontraste todas las parejas!' }
+                  ], () => completeLevel(3));
+                }, 650);
+              }
+            } else {
+              setTimeout(() => {
+                a.flipped = false;
+                b.flipped = false;
+                flippedCards = [];
+                lockBoard = false;
+                renderBoard();
+              }, 780);
+            }
+          }
+        };
+      });
+    };
+
+    renderBoard();
+  });
+}
+
+/* ---------------- NIVEL 4 — PREGUNTA ESPECIAL ---------------- */
+function startLevel4() {
+  playDialogueSequence([
+    { who: 'Juli', text: 'En este recuerdo hay una pregunta muy especial escondida. Tocá las letras para descubrirla… ¡solo van a entrar las que forman parte de la frase!' }
+  ], () => {
+    const words = ['TE', 'PUEDO', 'DAR', 'UN', 'BESO'];
+    const targetLetters = new Set('TEPUEDODARUNBESO'.split(''));
+    const guessed = new Set();
+    const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+
+    const renderHangman = () => {
+      const allRevealed = [...targetLetters].every((ch) => guessed.has(ch));
+
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">4. Pregunta Especial</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="background:linear-gradient(180deg, #ffcad4 0%, #ffe5d9 100%); border-radius:22px; padding:18px; border:2.5px solid #f28482;">
+          <div class="word-slots">
+            ${words.map((w) => `
+              <div class="word-group">
+                ${w.split('').map((ch) => `<div class="letter-slot">${guessed.has(ch) ? ch : ''}</div>`).join('')}
+              </div>
+            `).join('')}
+          </div>
+          <div class="keyboard-grid">
+            ${alphabet.map((lt) => `
+              <button class="key-btn" data-lt="${lt}" ${guessed.has(lt) ? 'disabled' : ''}>${lt}</button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+
+      if (allRevealed) {
+        setTimeout(() => {
+          openModal(`
+            <div style="text-align:center; padding:18px 8px;">
+              <div style="font-size:34px; margin-bottom:10px;">💖 ✨ 💕</div>
+              <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin:12px 0;">
+                <img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:105px; height:105px; object-fit:contain;" />
+                <span style="font-size:34px;">❤️</span>
+                <img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:105px; height:105px; object-fit:contain; transform:scaleX(-1);" />
+              </div>
+              <button class="story-btn mint" style="margin-top:14px;" onclick="completeLevel(4)">Continuar</button>
+            </div>
+          `);
+        }, 500);
+        return;
+      }
+
+      document.querySelectorAll('.key-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const lt = btn.dataset.lt;
+          if (!targetLetters.has(lt)) {
+            sfx.playSoftClick();
+            return;
+          }
+          guessed.add(lt);
+          sfx.playFind();
+          renderHangman();
+        };
+      });
+    };
+
+    renderHangman();
+  });
+}
+
+/* ---------------- NIVEL 5 — CAMINOS SEPARADOS ---------------- */
+function startLevel5() {
+  playDialogueSequence([
+    { who: 'Juli', text: 'Hubo un tiempo en que nuestros caminos tomaron rumbos distintos… pero yo me quedé esperándote del otro lado. ¿Venís a buscarme, Nico?' }
+  ], () => {
+    const grid = [
+      [1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,1,0,0,0,0,0,1],
+      [1,0,1,0,1,0,1,1,1,0,1],
+      [1,0,1,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,1,1,0,1,1,1],
+      [1,0,0,0,0,0,0,0,0,0,1],
+      [1,1,1,0,1,1,1,1,1,0,1],
+      [1,0,0,0,1,0,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1]
+    ];
+    let px = 1, py = 1;
+    const gx = 9, gy = 7;
+
+    const move = (dx, dy) => {
+      const nx = px + dx;
+      const ny = py + dy;
+      if (grid[ny] && grid[ny][nx] === 0) {
+        px = nx;
+        py = ny;
+        sfx.playSoftClick();
+        renderMaze();
+        if (px === gx && py === gy) {
+          sfx.playSuccess();
+          setTimeout(() => {
+            openModal(`
+              <div style="text-align:center; padding:18px;">
+                <div style="font-size:32px; margin-bottom:8px;">✨ 💖 ⭐</div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:6px; margin:10px 0;">
+                  <img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:105px; height:105px; object-fit:contain;" />
+                  <img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:105px; height:105px; object-fit:contain; transform:scaleX(-1);" />
+                </div>
+                <button class="story-btn mint" style="margin-top:12px;" onclick="completeLevel(5)">Continuar</button>
+              </div>
+            `);
+          }, 300);
+        }
+      }
+    };
+
+    const onKey = (e) => {
+      if (GAME_STATE.currentLevel !== 5 || !GAME_STATE.inModal) {
+        window.removeEventListener('keydown', onKey);
+        return;
+      }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') move(0, -1);
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') move(0, 1);
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move(-1, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(1, 0);
+    };
+    window.addEventListener('keydown', onKey);
+
+    const renderMaze = () => {
+      let cellsHtml = '';
+      for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < grid[0].length; c++) {
+          const isWall = grid[r][c] === 1;
+          const isNico = r === py && c === px;
+          const isJuli = r === gy && c === gx;
+          cellsHtml += `<div style="aspect-ratio:1/1; background:${isWall ? '#6b9080' : '#fdf8ee'}; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+            ${isNico ? `<img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:92%; height:92%; object-fit:contain;" />` : ''}
+            ${isJuli ? `<img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:92%; height:92%; object-fit:contain; transform:scaleX(-1);" />` : ''}
+          </div>`;
+        }
+      }
+
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">5. Caminos Separados</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(11, 1fr); gap:2px; max-width:420px; margin:0 auto; background:#4e6e5d; padding:6px; border-radius:16px;">
+          ${cellsHtml}
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:14px;">
+          <button class="story-btn secondary" id="mz-l">◀</button>
+          <button class="story-btn secondary" id="mz-u">▲</button>
+          <button class="story-btn secondary" id="mz-d">▼</button>
+          <button class="story-btn secondary" id="mz-r">▶</button>
+        </div>
+      `);
+
+      document.getElementById('mz-l').onclick = () => move(-1, 0);
+      document.getElementById('mz-u').onclick = () => move(0, -1);
+      document.getElementById('mz-d').onclick = () => move(0, 1);
+      document.getElementById('mz-r').onclick = () => move(1, 0);
+    };
+
+    renderMaze();
+  });
+}
+
+/* ---------------- NIVEL 6 — QUÉ CASUALIDAD (Directo a ordenar las 4 escenas) ---------------- */
+function startLevel6() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¡Qué casualidad fue encontrarte justo acá!' }
+  ], () => {
+    const correctOrder = [
+      { id: 1, label: 'Fiesta' },
+      { id: 2, label: 'Nico y Juli se reconocen' },
+      { id: 3, label: 'Nico dedica «Puesto» — Babasónicos' },
+      { id: 4, label: 'Ambos vuelven a acercarse' }
+    ];
+
+    let shuffled = [...correctOrder].sort(() => Math.random() - 0.5);
+    if (shuffled.every((x, i) => x.id === correctOrder[i].id)) {
+      [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+    }
+    let chosen = [];
+
+    const renderChronology = () => {
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">6. Qué Casualidad</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; max-width:440px; margin:0 auto;">
+          ${shuffled.map((item) => {
+            const pos = chosen.findIndex((x) => x.id === item.id);
+            return `<button class="quiz-option" data-id="${item.id}" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>${item.label}</span>
+              <strong style="color:#d97742;">${pos >= 0 ? '#' + (pos + 1) : ''}</strong>
+            </button>`;
+          }).join('')}
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:14px;">
+          <button class="story-btn secondary" id="btn-reset-order">Reiniciar orden</button>
+          <button class="story-btn mint" id="btn-check-order" ${chosen.length < 4 ? 'disabled style="opacity:0.5"' : ''}>Confirmar</button>
+        </div>
+      `);
+
+      document.querySelectorAll('.quiz-option').forEach((btn) => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.id);
+          const item = shuffled.find((x) => x.id === id);
+          if (!chosen.some((x) => x.id === id)) {
+            sfx.playSoftClick();
+            chosen.push(item);
+            renderChronology();
+          }
+        };
+      });
+
+      document.getElementById('btn-reset-order').onclick = () => {
+        chosen = [];
+        renderChronology();
+      };
+
+      document.getElementById('btn-check-order').onclick = () => {
+        if (chosen.length < 4) return;
+        const ok = chosen.every((item, idx) => item.id === correctOrder[idx].id);
+        if (ok) {
+          sfx.playSuccess();
+          openModal(`
+            <div style="text-align:center; padding:18px;">
+              <div style="font-size:32px; margin-bottom:8px;">🎶 ✨ 💖</div>
+              <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:10px 0;">
+                <img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:100px; height:100px; object-fit:contain;" />
+                <img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:100px; height:100px; object-fit:contain; transform:scaleX(-1);" />
+              </div>
+              <button class="story-btn mint" style="margin-top:12px;" onclick="completeLevel(6)">Continuar</button>
+            </div>
+          `);
+        } else {
+          sfx.playSoftClick();
+          chosen = [];
+          renderChronology();
+          showToast('Casi… probá otro orden.', 2200);
+        }
+      };
+    };
+
+    renderChronology();
+  });
+}
+
+/* ---------------- NIVEL 7 — UNA NOCHE DE SERIES (5 diferencias sobre tus ilustraciones) ---------------- */
+function startLevel7() {
+  playDialogueSequence([
+    { who: 'Juli', text: 'Nada más lindo que quedarnos mirando Vikings juntos… aunque entre una escena y otra cambiaron cinco detalles. ¿Los encontrás tocando donde veas la diferencia?' }
+  ], () => {
+    // Coordenadas normalizadas (0..1) mapeadas sobre tus dos ilustraciones de habitación
+    const diffs = [
+      { id: 1, nx: 0.055, ny: 0.27, r: 0.09, found: false }, // 1. Cuadro mapa vs reloj atrapasueños (izquierda)
+      { id: 2, nx: 0.19,  ny: 0.52, r: 0.08, found: false }, // 2. Paragüero junto a la mesita de luz
+      { id: 3, nx: 0.575, ny: 0.50, r: 0.07, found: false }, // 3. Planta verde vs cactus sobre el mueble TV
+      { id: 4, nx: 0.525, ny: 0.34, r: 0.08, found: false }, // 4. Escudo de madera vs espiral azul en Vikings
+      { id: 5, nx: 0.73,  ny: 0.88, r: 0.10, found: false }  // 5. Gato naranja vs blanco y negro en la cama
+    ];
+
+    const drawFallbackRoom = (canvas, isVariantB) => {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#d9c4ad'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#8c583a'; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      if (!isVariantB) {
+        ctx.fillStyle = '#e9d8a6'; ctx.strokeStyle = '#5c3722'; ctx.lineWidth = 3;
+        ctx.fillRect(w * 0.02, h * 0.12, w * 0.09, h * 0.28); ctx.strokeRect(w * 0.02, h * 0.12, w * 0.09, h * 0.28);
+      } else {
+        ctx.fillStyle = '#fffaf2'; ctx.strokeStyle = '#5c3722'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w * 0.06, h * 0.26, w * 0.045, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      if (isVariantB) {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(w * 0.18, h * 0.46); ctx.lineTo(w * 0.18, h * 0.58); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.20, h * 0.46); ctx.lineTo(w * 0.20, h * 0.58); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(w * 0.34, h * 0.19, w * 0.32, h * 0.26);
+      ctx.fillStyle = isVariantB ? '#3b82f6' : '#a47148';
+      ctx.beginPath(); ctx.arc(w * 0.525, h * 0.34, 18, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#a47148'; ctx.fillRect(w * 0.55, h * 0.51, 20, 14);
+      ctx.fillStyle = isVariantB ? '#2d6a4f' : '#74c69d';
+      ctx.beginPath(); ctx.arc(w * 0.56, h * 0.48, isVariantB ? 7 : 12, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = isVariantB ? '#1f2937' : '#f59e0b';
+      ctx.beginPath(); ctx.ellipse(w * 0.73, h * 0.88, 28, 16, 0, 0, Math.PI * 2); ctx.fill();
+    };
+
+    const loadRoomCanvas = (canvas, srcUrl, isVariantB) => {
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (!srcUrl || !isHttp) {
+        drawFallbackRoom(canvas, isVariantB);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.onerror = () => drawFallbackRoom(canvas, isVariantB);
+      img.src = srcUrl;
+    };
+
+    const renderDiffGame = () => {
+      const foundCount = diffs.filter((d) => d.found).length;
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">7. Una Noche de Series (${foundCount}/5)</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div class="diff-container">
+          <div class="diff-canvas-wrap"><canvas id="diff-c1" width="440" height="330"></canvas></div>
+          <div class="diff-canvas-wrap"><canvas id="diff-c2" width="440" height="330"></canvas></div>
+        </div>
+      `);
+
+      const c1 = document.getElementById('diff-c1');
+      const c2 = document.getElementById('diff-c2');
+      loadRoomCanvas(c1, ASSETS_CONFIG.diffImages.sceneA, false);
+      loadRoomCanvas(c2, ASSETS_CONFIG.diffImages.sceneB, true);
+
+      const handleTap = (e, canvas) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const nx = (clientX - rect.left) / rect.width;
+        const ny = (clientY - rect.top) / rect.height;
+
+        const hit = diffs.find((d) => !d.found && Math.hypot(nx - d.nx, ny - d.ny) <= d.r);
+        if (hit) {
+          hit.found = true;
+          sfx.playFind();
+          if (diffs.every((d) => d.found)) {
+            sfx.playSuccess();
+            setTimeout(() => completeLevel(7), 450);
+          } else {
+            renderDiffGame();
+          }
+        } else {
+          sfx.playSoftClick();
+        }
+      };
+
+      c1.onclick = (e) => handleTap(e, c1);
+      c2.onclick = (e) => handleTap(e, c2);
+    };
+
+    renderDiffGame();
+  });
+}
+
+/* ---------------- NIVEL 8 — ESAS DOS PALABRAS ---------------- */
+function startLevel8() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¿Me ayudás a armar la frase que me dijiste un día en la puerta de mi casa?' }
+  ], () => {
+    const target = ['T', 'E', 'A', 'M', 'O'];
+    const pool = [
+      { id: 0, ch: 'M', used: false },
+      { id: 1, ch: 'E', used: false },
+      { id: 2, ch: 'O', used: false },
+      { id: 3, ch: 'T', used: false },
+      { id: 4, ch: 'A', used: false }
+    ];
+    let placed = [];
+
+    const renderTiles = () => {
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">8. Esas Dos Palabras</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="text-align:center; padding:10px 0;">
+          <div class="word-slots">
+            <div class="word-group">
+              <div class="letter-slot">${placed[0] ? placed[0].ch : ''}</div>
+              <div class="letter-slot">${placed[1] ? placed[1].ch : ''}</div>
+            </div>
+            <div class="word-group">
+              <div class="letter-slot">${placed[2] ? placed[2].ch : ''}</div>
+              <div class="letter-slot">${placed[3] ? placed[3].ch : ''}</div>
+              <div class="letter-slot">${placed[4] ? placed[4].ch : ''}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:10px; margin:16px 0;">
+            ${pool.map((p) => `
+              <button class="key-btn" style="width:48px; height:52px; font-size:20px;" data-id="${p.id}" ${p.used ? 'disabled' : ''}>
+                ${p.ch}
+              </button>
+            `).join('')}
+          </div>
+
+          <button class="story-btn secondary" id="btn-undo-letter" ${placed.length === 0 ? 'disabled style="opacity:0.5"' : ''}>
+            Deshacer último
+          </button>
+        </div>
+      `);
+
+      document.querySelectorAll('.key-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.id);
+          const item = pool.find((x) => x.id === id);
+          if (!item || item.used || placed.length >= 5) return;
+          item.used = true;
+          placed.push(item);
+          sfx.playSoftClick();
+
+          if (placed.length === 5) {
+            const word = placed.map((x) => x.ch).join('');
+            if (word === target.join('')) {
+              sfx.playSuccess();
+              openModal(`
+                <div style="text-align:center; padding:16px;">
+                  <div style="display:flex; justify-content:center; align-items:center; gap:16px; margin:12px 0;">
+                    <img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:105px; height:105px; object-fit:contain; transform:scaleX(-1);" />
+                    <img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:105px; height:105px; object-fit:contain; transform:scaleX(-1);" />
+                  </div>
+                  <button class="story-btn mint" style="margin-top:10px;" onclick="playLevel8Outro()">Continuar</button>
+                </div>
+              `);
+              return;
+            } else {
+              showToast('Probá otro orden.', 1800);
+              pool.forEach((x) => (x.used = false));
+              placed = [];
+            }
+          }
+          renderTiles();
+        };
+      });
+
+      document.getElementById('btn-undo-letter').onclick = () => {
+        if (placed.length === 0) return;
+        const last = placed.pop();
+        last.used = false;
+        sfx.playSoftClick();
+        renderTiles();
+      };
+    };
+
+    renderTiles();
+  });
+}
+
+function playLevel8Outro() {
+  closeModal();
+  playDialogueSequence([
+    { who: 'Nico', text: 'Te amo.' },
+    { who: 'Juli', text: '¿Qué?' },
+    { who: 'Nico', text: '¿Yo? Nada, nada… ¡linda noche!' }
+  ], () => completeLevel(8));
+}
+
+/* ---------------- NIVEL 9 — UN PEQUEÑO TESORO (Rasca y Gana) ---------------- */
+function startLevel9() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¿Te acordás de aquel mensajito que te dejé una vez? Creo que todavía anda escondido por acá… ¡Rascá la tarjeta hasta descubrirlo!' }
+  ], () => {
+    openModal(`
+      <div class="card-header">
+        <h2 class="card-title">9. Un Pequeño Tesoro</h2>
+        <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+      </div>
+      <div class="scratch-wrap">
+        <div class="scratch-under">
+          <p>
+            Que tengas lindo día<br/>
+            y no te olvides que<br/>
+            te amo.<br/>
+            ♥ Juli ♥
+          </p>
+        </div>
+        <canvas id="scratch-canvas" width="340" height="250"></canvas>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="story-btn mint" id="btn-keep-note" style="display:none;">Guardar en la funda del teléfono 📱</button>
+      </div>
+    `);
+
+    const canvas = document.getElementById('scratch-canvas');
+    const ctx = canvas.getContext('2d');
+    const keepBtn = document.getElementById('btn-keep-note');
+
+    // Capa superior a rascar
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, '#e6ccb2');
+    grad.addColorStop(1, '#cfa174');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#5c3722';
+    ctx.font = 'bold 20px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ Rascá acá con el dedo o mouse ✨', canvas.width / 2, canvas.height / 2);
+
+    let scratching = false;
+    let revealed = false;
+
+    const scratchAt = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * canvas.width;
+      const y = ((clientY - rect.top) / rect.height) * canvas.height;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!revealed) {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        for (let i = 3; i < imgData.length; i += 32) {
+          if (imgData[i] === 0) cleared++;
+        }
+        const ratio = cleared / (imgData.length / 32);
+        if (ratio > 0.48) {
+          revealed = true;
+          sfx.playFind();
+          keepBtn.style.display = 'inline-block';
+        }
+      }
+    };
+
+    canvas.addEventListener('mousedown', (e) => { scratching = true; scratchAt(e.clientX, e.clientY); });
+    canvas.addEventListener('mousemove', (e) => { if (scratching) scratchAt(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { scratching = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      scratching = true;
+      scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (scratching) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    canvas.addEventListener('touchend', () => { scratching = false; });
+
+    keepBtn.onclick = () => {
+      sfx.playSuccess();
+      completeLevel(9);
+    };
+  });
+}
+
+/* ---------------- NIVEL 10 — NUESTRO MUNDO (Sopa de letras 12x12 garantizada) ---------------- */
+function startLevel10() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¡Cuántos lugares compartimos, Nico! A ver si te acordás de todos… Hay algunos escondidos por acá.' }
+  ], () => {
+    const words = ['MALLOYS', 'GIANNIS', 'PINDAL', 'TUTTO', 'MONTI', 'DANDY'];
+    const size = 12;
+
+    // Genera grilla garantizando que entren las 6 palabras sin pisarse mal
+    const buildGrid = () => {
+      const dirs = [
+        [0, 1],  // Horizontal izquierda -> derecha
+        [1, 0],  // Vertical arriba -> abajo
+        [1, 1]   // Diagonal arriba-izq -> abajo-der
+      ];
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const g = Array.from({ length: size }, () => Array(size).fill(''));
+        let allPlaced = true;
+
+        for (const w of words) {
+          let placed = false;
+          for (let t = 0; t < 150; t++) {
+            const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+            const maxR = dr === 0 ? size - 1 : size - w.length;
+            const maxC = dc === 0 ? size - 1 : size - w.length;
+            if (maxR < 0 || maxC < 0) continue;
+
+            const r0 = Math.floor(Math.random() * (maxR + 1));
+            const c0 = Math.floor(Math.random() * (maxC + 1));
+
+            let fits = true;
+            for (let i = 0; i < w.length; i++) {
+              const cur = g[r0 + dr * i][c0 + dc * i];
+              if (cur !== '' && cur !== w[i]) {
+                fits = false;
+                break;
+              }
+            }
+            if (fits) {
+              for (let i = 0; i < w.length; i++) {
+                g[r0 + dr * i][c0 + dc * i] = w[i];
+              }
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) { allPlaced = false; break; }
+        }
+
+        if (allPlaced) {
+          const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!g[r][c]) {
+                g[r][c] = letters[Math.floor(Math.random() * letters.length)];
+              }
+            }
+          }
+          return g;
+        }
+      }
+      return Array.from({ length: size }, () => Array(size).fill('A'));
+    };
+
+    const grid = buildGrid();
+    const foundWords = new Set();
+    const foundCells = new Set();
+    let isDragging = false;
+    let startCell = null;
+    let currentLine = [];
+
+    const computeLine = (r0, c0, r1, c1) => {
+      const dr = r1 - r0;
+      const dc = c1 - c0;
+      const steps = Math.max(Math.abs(dr), Math.abs(dc));
+      if (steps === 0) return [[r0, c0]];
+      const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+      const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+      if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [[r0, c0]];
+      if (stepR < 0 || stepC < 0) return [[r0, c0]];
+      const coords = [];
+      for (let i = 0; i <= steps; i++) {
+        coords.push([r0 + stepR * i, c0 + stepC * i]);
+      }
+      return coords;
+    };
+
+    const updateSelectionVisuals = () => {
+      const selSet = new Set(currentLine.map(([r, c]) => `${r},${c}`));
+      document.querySelectorAll('.ws-cell').forEach((el) => {
+        const key = `${el.dataset.r},${el.dataset.c}`;
+        el.classList.toggle('selecting', selSet.has(key));
+        el.classList.toggle('found', foundCells.has(key));
+      });
+    };
+
+    const finalizeSelection = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      const str = currentLine.map(([r, c]) => grid[r][c]).join('');
+      if (words.includes(str) && !foundWords.has(str)) {
+        foundWords.add(str);
+        currentLine.forEach(([r, c]) => foundCells.add(`${r},${c}`));
+        sfx.playFind();
+        renderWS();
+        if (foundWords.size === words.length) {
+          sfx.playSuccess();
+          setTimeout(() => completeLevel(10), 650);
+        }
+      } else {
+        currentLine = [];
+        updateSelectionVisuals();
+      }
+    };
+
+    const renderWS = () => {
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">10. Nuestro Mundo</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div class="wordsearch-wrap">
+          <div class="ws-words">
+            ${words.map((w) => `<span class="ws-word-tag ${foundWords.has(w) ? 'done' : ''}">${w}</span>`).join('')}
+          </div>
+          <div class="ws-grid" id="ws-grid">
+            ${grid.map((row, r) => row.map((ch, c) => `
+              <div class="ws-cell ${foundCells.has(`${r},${c}`) ? 'found' : ''}" data-r="${r}" data-c="${c}">${ch}</div>
+            `).join('')).join('')}
+          </div>
+        </div>
+      `);
+
+      const gridEl = document.getElementById('ws-grid');
+      const getCellFromPoint = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        if (el && el.classList.contains('ws-cell')) {
+          return [Number(el.dataset.r), Number(el.dataset.c)];
+        }
+        return null;
+      };
+
+      gridEl.addEventListener('pointerdown', (e) => {
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+        isDragging = true;
+        startCell = cell;
+        currentLine = [cell];
+        updateSelectionVisuals();
+      });
+
+      gridEl.addEventListener('pointermove', (e) => {
+        if (!isDragging || !startCell) return;
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+        currentLine = computeLine(startCell[0], startCell[1], cell[0], cell[1]);
+        updateSelectionVisuals();
+      });
+
+      window.addEventListener('pointerup', finalizeSelection, { once: false });
+    };
+
+    renderWS();
+  });
+}
+
+/* ---------------- NIVEL 11 — EL ÚLTIMO DESAFÍO ---------------- */
+function startLevel11() {
+  playDialogueSequence([
+    { who: 'Juli', text: '¡Epa, epa! ¿Pensaste que ya habías terminado? Todavía no, Nico… Para llegar al final vas a tener que demostrar cuánto te acordás de nuestra historia. ¡Y no vale hacer trampa!' }
+  ], () => {
+    const spots = [
+      { id: 1, label: '🌳', x: 18, y: 26, solved: false },
+      { id: 2, label: '🏮', x: 78, y: 24, solved: false },
+      { id: 3, label: '🌸', x: 50, y: 48, solved: false },
+      { id: 4, label: '🪑', x: 22, y: 74, solved: false },
+      { id: 5, label: '🦆', x: 80, y: 72, solved: false }
+    ];
+
+    const renderGarden = () => {
+      const doneCount = spots.filter((s) => s.solved).length;
+      if (doneCount === 5) {
+        sfx.playSuccess();
+        setTimeout(() => completeLevel(11), 450);
+        return;
+      }
+
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">11. El Último Desafío (${doneCount}/5)</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div style="position:relative; height:320px; border-radius:22px; overflow:hidden; background:linear-gradient(180deg, #b7e4c7 0%, #95d5b2 55%, #74c69d 100%); border:3px solid #52b788;">
+          <div style="position:absolute; right:8%; bottom:8%; width:120px; height:70px; border-radius:50%; background:#8ecae6; border:3px solid #4ea8de;"></div>
+          ${spots.map((sp) => `
+            <button data-id="${sp.id}" class="garden-spot" style="position:absolute; left:${sp.x}%; top:${sp.y}%; transform:translate(-50%,-50%); width:58px; height:58px; border-radius:50%; border:3px solid ${sp.solved ? '#2d6a4f' : '#d4a373'}; background:${sp.solved ? '#d8f3dc' : '#fffaf2'}; font-size:26px; cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,0.16);">
+              ${sp.solved ? '✅' : sp.label}
+            </button>
+          `).join('')}
+        </div>
+      `);
+
+      document.querySelectorAll('.garden-spot').forEach((btn) => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.id);
+          const sp = spots.find((x) => x.id === id);
+          if (!sp || sp.solved) return;
+          sfx.playSoftClick();
+          openChallenge(sp, renderGarden);
+        };
+      });
+    };
+
+    const openChallenge = (spot, backFn) => {
+      if (spot.id === 1) {
+        openModal(`
+          <div class="card-header"><h2 class="card-title">Desafío 1</h2><button class="story-btn secondary" id="ch-back">Volver</button></div>
+          <p style="font-weight:700;">¿Qué escudo defendía Nico esa noche en que todo arrancó?</p>
+          <button class="quiz-option" data-ok="1">🐴 Al Trote</button>
+          <button class="quiz-option" data-ok="0">🍀 El Trébol</button>
+          <button class="quiz-option" data-ok="0">⚽ La Vuelta</button>
+        `);
+      } else if (spot.id === 2) {
+        openModal(`
+          <div class="card-header"><h2 class="card-title">Desafío 2</h2><button class="story-btn secondary" id="ch-back">Volver</button></div>
+          <p style="font-weight:700;">Tibios, azucarados y compartidos en el parque después de charlar horas… ¿qué nos dimos de comer?</p>
+          <button class="quiz-option" data-ok="1">Churros</button>
+          <button class="quiz-option" data-ok="0">Facturas</button>
+          <button class="quiz-option" data-ok="0">Tostados</button>
+        `);
+      } else if (spot.id === 3) {
+        openModal(`
+          <div class="card-header"><h2 class="card-title">Desafío 3</h2><button class="story-btn secondary" id="ch-back">Volver</button></div>
+          <p style="font-weight:700;">«¿Qué canción sonaba aquella noche en la que volvimos a encontrarnos?»</p>
+          <button class="quiz-option" data-ok="1">Puesto — Babasónicos</button>
+          <button class="quiz-option" data-ok="0">Te amo — Flor Álvarez y Rombai</button>
+          <button class="quiz-option" data-ok="0">La llave — Abel Pintos</button>
+        `);
+      } else if (spot.id === 4) {
+        openModal(`
+          <div class="card-header"><h2 class="card-title">Desafío 4</h2><button class="story-btn secondary" id="ch-back">Volver</button></div>
+          <p style="font-weight:700;">¿Dónde guardó Nico el mensajito azul que le dejaste?</p>
+          <button class="quiz-option" data-ok="1">En la funda del teléfono</button>
+          <button class="quiz-option" data-ok="0">En la billetera</button>
+          <button class="quiz-option" data-ok="0">En la mochila</button>
+        `);
+      } else if (spot.id === 5) {
+        const items = [
+          { key: 'caballo', icon: '🐴', valid: true },
+          { key: 'mate',    icon: '🧉', valid: true },
+          { key: 'churros', icon: '🥖', valid: true },
+          { key: 'nota',    icon: '🎵', valid: true },
+          { key: 'carta',   icon: '💌', valid: true },
+          { key: 'corona',  icon: '👑', valid: false }
+        ];
+        const picked = new Set();
+
+        const renderPick5 = () => {
+          openModal(`
+            <div class="card-header"><h2 class="card-title">Desafío 5</h2><button class="story-btn secondary" id="ch-back">Volver</button></div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:340px; margin:12px auto;">
+              ${items.map((it) => `
+                <button class="quiz-option pick-obj" data-k="${it.key}" style="text-align:center; font-size:28px; padding:16px; background:${picked.has(it.key) ? '#d8f3dc' : '#fffcf7'}; border-color:${picked.has(it.key) ? '#52b788' : '#d8bc9e'};">
+                  ${it.icon}
+                </button>
+              `).join('')}
+            </div>
+            <div style="text-align:center;">
+              <button class="story-btn mint" id="btn-confirm-5">Confirmar selección (${picked.size}/5)</button>
+            </div>
+          `);
+
+          document.getElementById('ch-back').onclick = backFn;
+          document.querySelectorAll('.pick-obj').forEach((b) => {
+            b.onclick = () => {
+              const k = b.dataset.k;
+              if (picked.has(k)) picked.delete(k);
+              else if (picked.size < 5) picked.add(k);
+              sfx.playSoftClick();
+              renderPick5();
+            };
+          });
+
+          document.getElementById('btn-confirm-5').onclick = () => {
+            if (picked.size === 5 && !picked.has('corona')) {
+              spot.solved = true;
+              sfx.playFind();
+              backFn();
+            } else {
+              sfx.playSoftClick();
+              showToast('Uno de esos elementos no pertenece a nuestra historia.', 2200);
+            }
+          };
+        };
+        renderPick5();
+        return;
+      }
+
+      document.getElementById('ch-back').onclick = backFn;
+      document.querySelectorAll('.quiz-option').forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.ok === '1') {
+            spot.solved = true;
+            sfx.playFind();
+            backFn();
+          } else {
+            b.classList.add('wrong');
+            sfx.playSoftClick();
+            setTimeout(() => b.classList.remove('wrong'), 350);
+          }
+        };
+      });
+    };
+
+    renderGarden();
+  });
+}
+
+/* ---------------- NIVEL 12 — 365 DÍAS (Rompecabezas 12 piezas + Cierre) ---------------- */
+function startLevel12() {
+  playDialogueSequence([
+    { who: 'Juli', text: 'Lo lograste, Nico. Recorrimos un montón de aventuras para llegar hasta acá… pero esta historia todavía tiene muchísimas páginas por escribir.' }
+  ], () => {
+    const order = Array.from({ length: 12 }, (_, i) => i).sort(() => Math.random() - 0.5);
+    if (order.every((v, i) => v === i)) [order[0], order[1]] = [order[1], order[0]];
+    let selectedIdx = null;
+
+    const renderPuzzle = () => {
+      const solved = order.every((v, i) => v === i);
+
+      openModal(`
+        <div class="card-header">
+          <h2 class="card-title">12. 365 Días</h2>
+          <button class="story-btn secondary" onclick="closeModal()">Mapa</button>
+        </div>
+        <div class="puzzle-board">
+          ${order.map((pieceId, slotIdx) => {
+            const col = pieceId % 4;
+            const row = Math.floor(pieceId / 4);
+            const posX = (col / 3) * 100;
+            const posY = (row / 2) * 100;
+            return `<div class="puzzle-tile ${selectedIdx === slotIdx ? 'selected' : ''}" data-slot="${slotIdx}"
+              style="background-image:url('${ART.puzzleDataUrl}'); background-position:${posX}% ${posY}%;"></div>`;
+          }).join('')}
+        </div>
+      `);
+
+      if (solved) {
+        setTimeout(() => {
+          GAME_STATE.completedLevels.add(12);
+          updateHudProgress();
+          playFinalEnding();
+        }, 650);
+        return;
+      }
+
+      document.querySelectorAll('.puzzle-tile').forEach((tile) => {
+        tile.onclick = () => {
+          const slot = Number(tile.dataset.slot);
+          sfx.playSoftClick();
+          if (selectedIdx === null) {
+            selectedIdx = slot;
+            renderPuzzle();
+          } else if (selectedIdx === slot) {
+            selectedIdx = null;
+            renderPuzzle();
+          } else {
+            [order[selectedIdx], order[slot]] = [order[slot], order[selectedIdx]];
+            selectedIdx = null;
+            renderPuzzle();
+          }
+        };
+      });
+    };
+
+    renderPuzzle();
+  });
+}
+
+function playFinalEnding() {
+  openModal(`
+    <div style="text-align:center; padding:12px 6px;">
+      <div style="background:linear-gradient(180deg, #ffcad4 0%, #f6bd60 55%, #8ecae6 100%); border-radius:22px; padding:18px; border:3px solid #e09f67; margin-bottom:14px;">
+        <div style="display:flex; justify-content:center; align-items:center; gap:14px;">
+          <img src="${ART.nicoDataUrl}" onerror="this.src='${ART.nicoFallback}'" style="width:105px; height:105px; object-fit:contain;" />
+          <span style="font-size:38px;">💌</span>
+          <img src="${ART.juliDataUrl}" onerror="this.src='${ART.juliFallback}'" style="width:105px; height:105px; object-fit:contain; transform:scaleX(-1);" />
+        </div>
+      </div>
+
+      <div id="final-envelope-box">
+        <button class="story-btn" id="btn-open-envelope" style="font-size:17px;">Abrir sobre con sello de corazón ❤️</button>
+      </div>
+    </div>
+  `);
+
+  document.getElementById('btn-open-envelope').onclick = () => {
+    document.getElementById('final-envelope-box').innerHTML = `
+      <div style="background:#fffdf8; border:3px solid #d4a373; border-radius:22px; padding:22px 20px; max-width:520px; margin:0 auto; box-shadow:0 12px 28px rgba(74,53,37,0.2); animation:popIn 0.3s ease;">
+        <p style="font-family:'Caveat', cursive; font-size:31px; line-height:1.3; color:#4a3525; margin:0 0 16px;">
+          «Quiero que siempre me lleves con vos y yo llevarte siempre conmigo.»
+        </p>
+        <div style="border-top:2px dashed #e2c2a2; padding-top:14px; margin-top:10px;">
+          <h2 style="font-family:'Fredoka', sans-serif; color:#d97742; margin:0 0 6px; font-size:24px;">
+            ¡Feliz primer aniversario, mi amor!
+          </h2>
+          <p style="font-weight:700; color:#5e4432; margin:0 0 16px; font-size:16px;">
+            «Una aventura de 365 días… y muchísimas más por vivir. ❤️»
+          </p>
+          <button class="story-btn secondary" onclick="closeModal()">Volver al mapa</button>
+        </div>
+      </div>
+    `;
+  };
+}
+
+/**
+ * ============================================================================
+ * INICIALIZACIÓN AL CARGAR LA PÁGINA (SIEMPRE DESDE CERO)
+ * ============================================================================
+ */
+document.getElementById('btn-sound').addEventListener('click', () => {
+  sfx.toggleMute();
+});
+
+window.onload = () => {
+  initPhaser();
+};
+</script>
+</body>
+</html>
